@@ -1,0 +1,35 @@
+package pollution;
+
+public class Pollution implements Runnable{
+
+    private String route;
+    private int niveau = 0;
+    private boolean running = true;
+
+    public Pollution(String route) {
+        this.route = route;
+    }
+
+    public String getRoute() {
+    	return route;
+    }
+    public int getNiveau() {
+    	return niveau;
+    }
+    public void stopSim() {
+    	this.running = false;
+    }
+
+	@Override
+	public void run() {
+		while(running) {
+            niveau = (int)(Math.random() * 101);
+
+            try {
+                Thread.sleep(10000);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }
+	}
+}
