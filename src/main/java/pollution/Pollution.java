@@ -4,7 +4,7 @@ public class Pollution implements Runnable{
 
     private String route;
     private int niveau = 0;
-    private boolean running = true;
+    private volatile boolean running = true;
 
     public Pollution(String route) {
         this.route = route;

@@ -4,7 +4,7 @@ public class RouteThread implements Runnable{
 
 	private int NBVehicule = 50;
 	private int max = 50, min = 10;
-	private boolean running = true;
+	private volatile boolean running = true;
 	
 	public RouteThread() {
 		super();

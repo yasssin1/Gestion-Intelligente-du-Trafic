@@ -1,6 +1,9 @@
 package flux;
 
 import java.util.*;
+
+import baseDonnees.DBRoutes;
+import baseDonnees.DBTrafficData;
 import pollution.Pollution;
 
 public class RouteMap {
@@ -16,25 +19,32 @@ public class RouteMap {
         return instance;
     }
 	
-	public boolean addRoute(String routeName) {
 
-        if(!routes.containsKey(routeName)) {
+    private void startRoute(String routeName) {
+        RouteThread route = new RouteThread();
+        Pollution pollution = new Pollution(routeName);
+        routes.put(routeName, new RouteData(route, pollution));
+        new Thread(route).start();
+        new Thread(pollution).start();
 
-            RouteThread route = new RouteThread();
-            Thread routeThread = new Thread(route);
-
-            Pollution pollution = new Pollution(routeName);
-            Thread pollutionThread = new Thread(pollution);
-
-            routes.put(routeName, new RouteData(route, pollution));
-
-            routeThread.start();
-            pollutionThread.start();
-
+        new Thread(() -> {
+            while (routes.containsKey(routeName)) {
+                DBTrafficData.insert(routeName, route.getNBVehicule(), pollution.getNiveau());
+                try {
+                    Thread.sleep(10000);
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
+            }
+        }).start();
+    }
+    
+    public boolean addRoute(String routeName) {
+        if (!routes.containsKey(routeName)) {
+            startRoute(routeName);
+            DBRoutes.insert(routeName);
             return true;
         }
-
-        System.err.println("route exists already!");
         return false;
     }
 	
@@ -68,9 +78,20 @@ public class RouteMap {
 
             routes.remove(routeName);
 
+            DBRoutes.delete(routeName);
             return true;
 	    }
 	    System.err.println("route doesn't exist");
 	    return false;
     }
+	
+	
+	//a lancement pour lire la base donnee
+	public void loadFromDB() {
+	    for (String name : DBRoutes.getAll()) {
+	        if (!routes.containsKey(name)) {
+	            startRoute(name); // ← no DB write
+	        }
+	    }
+	}
 }
